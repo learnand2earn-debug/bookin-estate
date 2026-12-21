@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import type {
@@ -13,8 +14,17 @@ import type {
 } from "@/types";
 import { datesOverlap } from "@/lib/utils";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "w-holdings-data")
+  : path.join(process.cwd(), "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
+
+const globalForStore = globalThis as unknown as {
+  __wholdingsStore?: StoreData;
+};
 
 export function isDemoMode(): boolean {
   return !process.env.DATABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -582,18 +592,7 @@ function createInitialStore(): StoreData {
   };
 }
 
-export function readStore(): StoreData {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(STORE_PATH)) {
-    const initial = createInitialStore();
-    fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2), "utf8");
-    return initial;
-  }
-  const raw = fs.readFileSync(STORE_PATH, "utf8");
-  const parsed = JSON.parse(raw) as StoreData;
-
+function hydrateLiveGatewayFlags(parsed: StoreData): StoreData {
   // Always reflect live environment gateway configuration truthfully
   parsed.settings.paymentMethods.jazzCashConfigured = Boolean(
     process.env.JAZZCASH_MERCHANT_ID && process.env.JAZZCASH_INTEGRITY_SALT
@@ -604,17 +603,52 @@ export function readStore(): StoreData {
   parsed.settings.paymentMethods.cardGatewayConfigured = Boolean(
     process.env.STRIPE_SECRET_KEY
   );
-
   return parsed;
 }
 
-export function writeStore(data: StoreData): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+export function readStore(): StoreData {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const raw = fs.readFileSync(STORE_PATH, "utf8");
+      const parsed = hydrateLiveGatewayFlags(JSON.parse(raw) as StoreData);
+      globalForStore.__wholdingsStore = parsed;
+      return parsed;
+    }
+  } catch {
+    // Fall back to in-memory store if disk read fails in serverless environments
   }
-  const tempPath = `${STORE_PATH}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), "utf8");
-  fs.renameSync(tempPath, STORE_PATH);
+
+  if (globalForStore.__wholdingsStore) {
+    return hydrateLiveGatewayFlags(globalForStore.__wholdingsStore);
+  }
+
+  const initial = hydrateLiveGatewayFlags(createInitialStore());
+  globalForStore.__wholdingsStore = initial;
+
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2), "utf8");
+  } catch {
+    // Serverless read-only filesystem fallback: keep in-memory store without crashing
+  }
+
+  return initial;
+}
+
+export function writeStore(data: StoreData): void {
+  globalForStore.__wholdingsStore = data;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tempPath = `${STORE_PATH}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(tempPath, STORE_PATH);
+  } catch {
+    // Keep updated state in memory if disk write is restricted
+  }
 }
 
 // ---------- User Helpers ----------

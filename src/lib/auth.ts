@@ -85,7 +85,9 @@ function verifyToken(token: string): SessionPayload | null {
 }
 
 function isHttpsOrigin(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"));
+  return Boolean(
+    process.env.VERCEL || process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://")
+  );
 }
 
 export async function createSession(user: User): Promise<void> {
