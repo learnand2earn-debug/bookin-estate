@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -617,7 +618,8 @@ function BookingFlowInner() {
 
             {selectedProperty && (
               <div className="mt-4 flex gap-3 rounded-2xl bg-forest-950/60 p-3">
-                <img
+                <EstateImage
+                  sizes="80px"
                   src={
                     selectedProperty.images[0]?.url ||
                     "/images/hero-nathia-gali.jpg"

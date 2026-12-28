@@ -1,6 +1,7 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { EstateImage } from "@/components/EstateImage";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Calendar,
@@ -75,7 +76,13 @@ function PropertiesCatalog() {
   const [loading, setLoading] = useState(true);
   const [visibleCount, setVisibleCount] = useState(6);
 
+  const activeRequest = useRef<AbortController | null>(null);
+  const pendingSearch = useRef<number | undefined>(undefined);
   const fetchProperties = useCallback(async () => {
+    window.clearTimeout(pendingSearch.current);
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -94,14 +101,16 @@ function PropertiesCatalog() {
 
       const res = await fetch(`/api/properties?${params.toString()}`, {
         cache: "no-store",
+        signal: controller.signal,
       });
       const data = await res.json();
+      if (controller.signal.aborted) return;
       setProperties(data.properties || []);
       setCurrency(data.currency || "PKR");
     } catch {
-      setProperties([]);
+      if (!controller.signal.aborted) setProperties([]);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [
     destination,
@@ -117,7 +126,13 @@ function PropertiesCatalog() {
   ]);
 
   useEffect(() => {
-    fetchProperties();
+    // Start the first search immediately and coalesce rapid slider/filter changes.
+    if (!activeRequest.current) void fetchProperties();
+    else pendingSearch.current = window.setTimeout(fetchProperties, 160);
+    return () => {
+      window.clearTimeout(pendingSearch.current);
+      activeRequest.current?.abort();
+    };
   }, [fetchProperties]);
 
   const toggleAmenity = (am: string) => {
@@ -150,7 +165,9 @@ function PropertiesCatalog() {
     <div className="min-h-screen bg-cream">
       {/* Header Banner */}
       <section className="relative overflow-hidden bg-forest py-16 text-white">
-        <img
+        <EstateImage
+          priority
+          sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
           src="/images/hero-ayubia.jpg"
           alt="Explore Galiyat Estates"
           className="absolute inset-0 h-full w-full object-cover opacity-25"

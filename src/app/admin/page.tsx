@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -605,7 +606,8 @@ export default function AdminDashboardPage() {
                   className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/15 bg-forest p-4"
                 >
                   <div className="flex items-center gap-4">
-                    <img
+                    <EstateImage
+                      sizes="96px"
                       src={p.images[0]?.url || "/images/hero-nathia-gali.jpg"}
                       alt={p.name}
                       className="h-16 w-24 rounded-xl object-cover"

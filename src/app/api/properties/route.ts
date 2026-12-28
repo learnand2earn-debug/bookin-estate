@@ -76,10 +76,10 @@ export async function GET(request: Request) {
   }
 
   let enriched = items.map((p) => {
-    const rating = getPropertyRatingSummary(p.id);
+    const rating = getPropertyRatingSummary(p.id, store);
     const availability =
       checkIn && checkOut && checkOut > checkIn
-        ? checkPropertyAvailability(p.id, checkIn, checkOut, rooms)
+        ? checkPropertyAvailability(p.id, checkIn, checkOut, rooms, store)
         : null;
 
     return {

@@ -26,14 +26,14 @@ export async function GET(
     }
   }
 
-  const rating = getPropertyRatingSummary(property.id);
-  const reviews = getApprovedReviewsForProperty(property.id);
+  const rating = getPropertyRatingSummary(property.id, store);
+  const reviews = getApprovedReviewsForProperty(property.id, store);
   const similar = store.properties
     .filter((p) => p.isPublished && p.id !== property.id)
     .slice(0, 3)
     .map((p) => ({
       ...p,
-      ...getPropertyRatingSummary(p.id),
+      ...getPropertyRatingSummary(p.id, store),
     }));
 
   return NextResponse.json({

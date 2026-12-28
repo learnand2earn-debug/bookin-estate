@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -31,7 +32,9 @@ export default function ExperiencesPage() {
   return (
     <div className="min-h-screen bg-cream pb-24">
       <section className="relative overflow-hidden bg-forest py-20 text-white">
-        <img
+        <EstateImage
+          priority
+          sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
           src="/images/experience-bonfire.jpg"
           alt="Galiyat mountain bonfire experience"
           className="absolute inset-0 h-full w-full object-cover opacity-35"
@@ -88,10 +91,10 @@ export default function ExperiencesPage() {
                 className="luxury-card group overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1.5 hover:border-gold/70 hover:shadow-gold-glow"
               >
                 <div className="relative h-60 overflow-hidden bg-black">
-                  <img
+                  <EstateImage
+                    sizes="(min-width: 1280px) 384px, (min-width: 768px) 45vw, 94vw"
                     src={exp.imageUrl}
                     alt={exp.title}
-                    loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <span className="absolute left-4 top-4 rounded-full border border-gold/35 bg-black/80 px-3 py-1 text-[11px] font-semibold text-gold-light backdrop-blur-md">

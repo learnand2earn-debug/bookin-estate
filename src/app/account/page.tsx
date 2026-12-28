@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -207,7 +208,8 @@ export default function AccountDashboardPage() {
                       className="luxury-card flex flex-col justify-between rounded-3xl p-6"
                     >
                       <div className="flex gap-4">
-                        <img
+                        <EstateImage
+                          sizes="112px"
                           src={b.propertyImage}
                           alt={b.propertyName}
                           className="h-24 w-28 shrink-0 rounded-2xl object-cover"

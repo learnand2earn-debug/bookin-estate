@@ -1,8 +1,9 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 import {
   ArrowUpRight,
   Bath,
@@ -31,8 +32,12 @@ export function TiltPropertyCard({
   queryString = "",
 }: TiltPropertyCardProps) {
   const { wishlistIds, toggleWishlist } = useApp();
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50, active: false });
+  const rotateX = useSpring(0, { stiffness: 240, damping: 22 });
+  const rotateY = useSpring(0, { stiffness: 240, damping: 22 });
+  const glareX = useMotionValue(50);
+  const glareY = useMotionValue(50);
+  const opacity = useMotionValue(0);
+  const background = useMotionTemplate`radial-gradient(circle 260px at ${glareX}% ${glareY}%, rgba(245, 217, 139, 0.14), transparent 70%)`;
   const [wishMessage, setWishMessage] = useState("");
   const isSaved = wishlistIds.includes(property.id);
 
@@ -53,8 +58,11 @@ export function TiltPropertyCard({
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    setTilt({ x: -(py - 0.5) * 9, y: (px - 0.5) * 9 });
-    setGlare({ x: px * 100, y: py * 100, active: true });
+    rotateX.set(-(py - 0.5) * 9);
+    rotateY.set((px - 0.5) * 9);
+    glareX.set(px * 100);
+    glareY.set(py * 100);
+    opacity.set(1);
   };
 
   const handleWishlist = async (e: React.MouseEvent) => {
@@ -74,30 +82,27 @@ export function TiltPropertyCard({
       viewport={{ once: true, amount: 0.2 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => {
-        setTilt({ x: 0, y: 0 });
-        setGlare((g) => ({ ...g, active: false }));
+        rotateX.set(0);
+        rotateY.set(0);
+        opacity.set(0);
       }}
-      animate={{ rotateX: tilt.x, rotateY: tilt.y }}
       transition={{ type: "spring", stiffness: 240, damping: 22 }}
-      style={{ transformPerspective: 1200, transformStyle: "preserve-3d" }}
+      style={{ rotateX, rotateY, transformPerspective: 1200, transformStyle: "preserve-3d" }}
       className="luxury-card group relative flex flex-col overflow-hidden rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:border-gold/70 hover:shadow-gold-glow"
     >
       {/* Dynamic 3D Golden Glare Sheen */}
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
-        style={{
-          opacity: glare.active ? 1 : 0,
-          background: `radial-gradient(circle 260px at ${glare.x}% ${glare.y}%, rgba(245, 217, 139, 0.14), transparent 70%)`,
-        }}
+        style={{ opacity, background }}
       />
 
       {/* Image Container */}
       <div className="relative h-64 overflow-hidden bg-black">
-        <img
+        <EstateImage
+          sizes="(min-width: 1280px) 384px, (min-width: 768px) 45vw, 94vw"
           src={primaryImg}
           alt={property.name}
-          loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />

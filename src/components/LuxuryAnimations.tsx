@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import React, { useEffect } from "react";
+import { motion, useMotionValue, useScroll, useSpring } from "framer-motion";
 
 /**
  * Top golden scroll-progress ribbon that tracks reading depth smoothly.
@@ -101,8 +101,8 @@ export function AnimatedLuxuryTitle({
  * Subtle desktop-only golden spotlight cursor aura that gives tactile luxury feedback.
  */
 export function GoldenCursorGlow() {
-  const [pos, setPos] = useState({ x: -300, y: -300 });
-  const [visible, setVisible] = useState(false);
+  const x = useMotionValue(-500);
+  const y = useMotionValue(-500);
 
   useEffect(() => {
     if (
@@ -114,10 +114,10 @@ export function GoldenCursorGlow() {
     }
 
     const onMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      setVisible(true);
+      x.set(e.clientX);
+      y.set(e.clientY);
     };
-    const onLeave = () => setVisible(false);
+    const onLeave = () => x.set(-500);
 
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
@@ -125,15 +125,13 @@ export function GoldenCursorGlow() {
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseleave", onLeave);
     };
-  }, []);
-
-  if (!visible) return null;
+  }, [x, y]);
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed z-30 hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.06] blur-3xl transition-transform duration-150 lg:block"
-      style={{ left: pos.x, top: pos.y }}
+      className="pointer-events-none fixed -left-36 -top-36 z-30 hidden h-72 w-72 rounded-full bg-gold/[0.06] blur-3xl lg:block"
+      style={{ x, y }}
     />
   );
 }

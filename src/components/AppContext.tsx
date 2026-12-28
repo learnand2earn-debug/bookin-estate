@@ -27,9 +27,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshUser = useCallback(async () => {
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data.user || null);
+      const data = res.ok ? await res.json() : null;
+      setUser(data?.user ?? null);
+      if (!data?.user) {
+        setWishlistIds([]);
+        return;
       }
       const wRes = await fetch("/api/wishlists", { cache: "no-store" });
       if (wRes.ok) {

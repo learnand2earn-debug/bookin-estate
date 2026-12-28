@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { EstateImage } from "@/components/EstateImage";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useSpring, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ChevronLeft,
@@ -112,23 +113,43 @@ export function HomeClient({
         ];
 
   const [activeSlide, setActiveSlide] = useState(0);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const heroRef = useRef<HTMLElement>(null);
+  const x = useSpring(0, { stiffness: 70, damping: 20 });
+  const y = useSpring(0, { stiffness: 70, damping: 20 });
   const { scrollY } = useScroll();
   const heroScrollY = useTransform(scrollY, [0, 700], [0, 120]);
   const heroOpacity = useTransform(scrollY, [0, 650], [1, 0.45]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % slides.length);
-    }, 7500);
-    return () => clearInterval(timer);
+    const hero = heroRef.current;
+    if (!hero || slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updateTimer();
+    });
+    let inView = false;
+    let timer: number | undefined;
+    const updateTimer = () => {
+      window.clearInterval(timer);
+      if (inView && !document.hidden) {
+        timer = window.setInterval(() => {
+          setActiveSlide((prev) => (prev + 1) % slides.length);
+        }, 7500);
+      }
+    };
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", updateTimer);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateTimer);
+      window.clearInterval(timer);
+    };
   }, [slides.length]);
 
   const handleHeroMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 14;
-    setParallax({ x, y });
+    x.set((0.5 - (e.clientX - rect.left) / rect.width) * 20);
+    y.set((0.5 - (e.clientY - rect.top) / rect.height) * 14);
   };
 
   const currentSlide = slides[activeSlide];
@@ -139,6 +160,7 @@ export function HomeClient({
       {/* HERO SECTION — OBSIDIAN BLACK, 24K GOLD & TRUE 3D WEBGL DEPTH    */}
       {/* ================================================================ */}
       <section
+        ref={heroRef}
         onMouseMove={handleHeroMove}
         className="relative flex min-h-[94vh] items-center overflow-hidden bg-black text-white"
       >
@@ -147,21 +169,22 @@ export function HomeClient({
           style={{ y: heroScrollY, opacity: heroOpacity }}
           className="absolute inset-0"
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence initial={false}>
             <motion.div
               key={currentSlide.id}
               initial={{ opacity: 0, scale: 1.09 }}
               animate={{
                 opacity: 1,
                 scale: 1.03,
-                x: -parallax.x,
-                y: -parallax.y,
               }}
+              style={{ x, y }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0"
             >
-              <img
+              <EstateImage
+                priority
+                sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
                 src={currentSlide.imageUrl}
                 alt={currentSlide.title}
                 className="h-full w-full object-cover"
@@ -180,13 +203,9 @@ export function HomeClient({
 
         {/* Hero Content Grid */}
         <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-6 py-16 sm:px-8 lg:grid-cols-12 lg:py-20">
-          {/* Left Hero Copy with Kinetic Title Animations */}
+          {/* Hero copy is visible before hydration */}
           <div className="lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div>
               <div className="inline-flex items-center gap-2.5 rounded-full border border-gold/40 bg-black/70 px-4 py-1.5 backdrop-blur-md shadow-gold-glow">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-gold" />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-light">
@@ -195,22 +214,12 @@ export function HomeClient({
               </div>
 
               <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[72px]">
-                <motion.span
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.1 }}
-                  className="block"
-                >
+                <span className="block">
                   Your Perfect Stay
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.25 }}
-                  className="block"
-                >
+                </span>
+                <span className="block">
                   in <span className="gold-shimmer-text">Galiyat</span>
-                </motion.span>
+                </span>
               </h1>
 
               <motion.div
@@ -220,23 +229,13 @@ export function HomeClient({
                 className="mt-5 h-[2px] w-28 origin-left bg-gold-gradient"
               />
 
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.38 }}
-                className="mt-6 max-w-xl text-base leading-relaxed text-ivory/85 sm:text-lg"
-              >
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-ivory/85 sm:text-lg">
                 Experience luxury, comfort and breathtaking views in the heart of
                 Galiyat. Private mountain resorts, villas, and alpine chalets
                 crafted for unforgettable highland stays.
-              </motion.p>
+              </p>
 
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.48 }}
-                className="mt-8 flex flex-wrap items-center gap-4"
-              >
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link href="/properties" className="btn-gold px-7 py-3.5">
                   Explore Our Properties
                   <ArrowRight className="h-4 w-4" />
@@ -245,8 +244,8 @@ export function HomeClient({
                   <Compass className="h-4 w-4" />
                   Discover Experiences
                 </Link>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
             {/* Current Slide Caption + Luxury Controls */}
             <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-gold/25 pt-6">
@@ -303,15 +302,9 @@ export function HomeClient({
           </div>
 
           {/* Right: Floating Obsidian Glassmorphism Booking Panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 28, rotateY: -6 }}
-            animate={{ opacity: 1, y: 0, rotateY: 0 }}
-            transition={{ duration: 0.9, delay: 0.2 }}
-            style={{ transformPerspective: 1200 }}
-            className="flex justify-center lg:col-span-5 lg:justify-end"
-          >
+          <div className="flex justify-center lg:col-span-5 lg:justify-end">
             <FloatingBookingPanel />
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -350,7 +343,8 @@ export function HomeClient({
       {/* THE W HOLDINGS EXPERIENCE — 3D AMBIENT GOLD DEPTH                */}
       {/* ================================================================ */}
       <section className="relative overflow-hidden border-y border-gold/15 bg-black py-24 text-ivory">
-        <img
+        <EstateImage
+          sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
           src="/images/hero-changla-gali.jpg"
           alt="Galiyat pine forest backdrop"
           className="absolute inset-0 h-full w-full object-cover opacity-20"
@@ -427,10 +421,10 @@ export function HomeClient({
                 whileHover={{ y: -8 }}
                 className="group relative flex h-80 flex-col justify-end overflow-hidden rounded-3xl border border-gold/20 bg-black shadow-luxury transition-all duration-500 hover:border-gold/70 hover:shadow-gold-glow"
               >
-                <img
+                <EstateImage
+                  sizes="(min-width: 1280px) 384px, (min-width: 768px) 45vw, 94vw"
                   src={dest.image}
                   alt={dest.name}
-                  loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />

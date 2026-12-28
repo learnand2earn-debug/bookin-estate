@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -241,7 +242,9 @@ export default function PropertyDetailsPage({
         {/* Image Gallery */}
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="relative h-[360px] overflow-hidden rounded-3xl bg-forest sm:h-[480px] lg:col-span-9">
-            <img
+            <EstateImage
+              priority
+              sizes="(min-width: 1024px) 65vw, 100vw"
               src={property.images[activeImg]?.url || "/images/hero-nathia-gali.jpg"}
               alt={property.images[activeImg]?.alt || property.name}
               className="h-full w-full object-cover"
@@ -260,7 +263,8 @@ export default function PropertyDetailsPage({
                     : "border-transparent opacity-75 hover:opacity-100"
                 )}
               >
-                <img
+                <EstateImage
+                  sizes="(min-width: 1024px) 280px, 32vw"
                   src={img.url}
                   alt={img.alt}
                   className="h-full w-full object-cover"

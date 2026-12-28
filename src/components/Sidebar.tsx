@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -75,6 +76,7 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={item.href === "/properties" ? null : false}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-300",
@@ -132,6 +134,7 @@ export function Sidebar() {
           ) : (
             <Link
               href="/auth"
+              prefetch={false}
               onClick={() => setMobileOpen(false)}
               className={cn(
                 "group flex items-center gap-3 rounded-xl border border-gold/35 bg-obsidian-900 px-3.5 py-2.5 text-sm font-medium text-gold-light transition-all hover:border-gold hover:bg-gold hover:text-black",
@@ -149,7 +152,8 @@ export function Sidebar() {
       <div className="px-4 pb-5 pt-4">
         <div className="group relative overflow-hidden rounded-2xl border border-gold/25 bg-obsidian-900">
           <div className="relative h-24 w-full overflow-hidden">
-            <img
+            <EstateImage
+              sizes="206px"
               src="/images/hero-changla-gali.jpg"
               alt="Discover Galiyat Estates"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -317,7 +321,8 @@ export function Sidebar() {
                 </button>
               </div>
               <div className="relative aspect-video overflow-hidden bg-black">
-                <img
+                <EstateImage
+                  sizes="640px"
                   src="/images/hero-nathia-gali.jpg"
                   alt="Galiyat mountain estates preview"
                   className="h-full w-full object-cover opacity-80"

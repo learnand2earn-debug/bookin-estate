@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -135,10 +136,10 @@ export default function GalleryPage() {
               onClick={() => setLightboxIdx(idx)}
               className="group relative block w-full break-inside-avoid overflow-hidden rounded-3xl border border-forest/10 bg-forest text-left shadow-sm transition-all duration-300 hover:border-gold/60 hover:shadow-luxury"
             >
-              <img
+              <EstateImage
+                sizes="(min-width: 1280px) 384px, (min-width: 768px) 45vw, 94vw"
                 src={item.url}
                 alt={item.title}
-                loading="lazy"
                 className={`${item.aspect} w-full object-cover transition-transform duration-700 group-hover:scale-105`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-transparent to-transparent opacity-90" />
@@ -190,7 +191,9 @@ export default function GalleryPage() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="max-w-4xl overflow-hidden rounded-3xl border border-gold/30 bg-forest"
             >
-              <img
+              <EstateImage
+                priority
+                sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
                 src={filtered[lightboxIdx].url}
                 alt={filtered[lightboxIdx].title}
                 className="max-h-[75vh] w-full object-contain"

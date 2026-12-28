@@ -19,7 +19,7 @@ export async function GET(
   }
 
   const nights = calculateNights(checkIn, checkOut);
-  const availability = checkPropertyAvailability(property.id, checkIn, checkOut, rooms);
+  const availability = checkPropertyAvailability(property.id, checkIn, checkOut, rooms, store);
 
   const subtotal = nights * property.pricePerNight * rooms;
   const cleaningFee = property.cleaningFee;

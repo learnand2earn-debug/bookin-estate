@@ -1,5 +1,6 @@
 "use client";
 
+import { EstateImage } from "@/components/EstateImage";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, Lock, Mail, Phone, User } from "lucide-react";
@@ -132,7 +133,8 @@ export default function AuthPage() {
       <div className="luxury-card mx-auto grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border-gold/30 shadow-luxury lg:grid-cols-12">
         {/* Left Visual Brand Panel */}
         <div className="relative flex flex-col justify-between bg-black p-8 text-ivory lg:col-span-5 lg:p-10">
-          <img
+          <EstateImage
+            sizes="(min-width: 1024px) 50vw, 100vw"
             src="/images/hero-changla-gali.jpg"
             alt="Galiyat forest estate"
             className="absolute inset-0 h-full w-full object-cover opacity-30"

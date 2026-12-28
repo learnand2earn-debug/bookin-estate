@@ -1,3 +1,4 @@
+import { EstateImage } from "@/components/EstateImage";
 import React from "react";
 import Link from "next/link";
 import { Compass, HeartHandshake, Mountain, ShieldCheck } from "lucide-react";
@@ -13,7 +14,9 @@ export default function AboutPage() {
     <div className="min-h-screen bg-cream pb-24">
       {/* Hero */}
       <section className="relative overflow-hidden bg-forest py-20 text-white">
-        <img
+        <EstateImage
+          priority
+          sizes="(min-width: 1024px) calc(100vw - 230px), 100vw"
           src="/images/hero-nathia-gali.jpg"
           alt="Galiyat Estates architecture"
           className="absolute inset-0 h-full w-full object-cover opacity-30"
@@ -57,7 +60,8 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="overflow-hidden rounded-3xl border border-gold/25 shadow-luxury lg:col-span-6">
-            <img
+            <EstateImage
+              sizes="(min-width: 1024px) 550px, 100vw"
               src="/images/villa-interior.jpg"
               alt="Luxury alpine chalet interior"
               className="h-96 w-full object-cover"

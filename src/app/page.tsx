@@ -11,7 +11,7 @@ export default function HomePage() {
     .slice(0, 3)
     .map((p) => ({
       ...p,
-      ...getPropertyRatingSummary(p.id),
+      ...getPropertyRatingSummary(p.id, store),
     }));
 
   return (

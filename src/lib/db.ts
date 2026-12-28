@@ -670,17 +670,17 @@ export function getPropertyById(id: string): Property | undefined {
   return readStore().properties.find((p) => p.id === id);
 }
 
-export function getApprovedReviewsForProperty(propertyId: string): Review[] {
-  return readStore().reviews.filter(
+export function getApprovedReviewsForProperty(propertyId: string, store: StoreData): Review[] {
+  return store.reviews.filter(
     (r) => r.propertyId === propertyId && r.status === "Approved"
   );
 }
 
-export function getPropertyRatingSummary(propertyId: string): {
+export function getPropertyRatingSummary(propertyId: string, store: StoreData): {
   averageRating: number | null;
   reviewCount: number;
 } {
-  const approved = getApprovedReviewsForProperty(propertyId);
+  const approved = getApprovedReviewsForProperty(propertyId, store);
   if (approved.length === 0) {
     return { averageRating: null, reviewCount: 0 };
   }
@@ -696,13 +696,13 @@ export function checkPropertyAvailability(
   propertyId: string,
   checkIn: string,
   checkOut: string,
-  requestedRooms: number
+  requestedRooms: number,
+  store: StoreData = readStore()
 ): {
   available: boolean;
   remainingRooms: number;
   reason?: string;
 } {
-  const store = readStore();
   const property = store.properties.find((p) => p.id === propertyId);
   if (!property || !property.isPublished) {
     return { available: false, remainingRooms: 0, reason: "Property not available." };
